@@ -1,0 +1,71 @@
+// 엔진 배기가스 온도 점검 코드
+#include <stdio.h>
+
+// 오름차순 정렬
+void sortAscending(double* arr, int n)
+{
+    for (int i = 0; i < n - 1; i++)
+    {
+        for (int j = 0; j < n - 1 - i; j++)
+        {
+            if (arr[j] > arr[j + 1])
+            {
+                double tmp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = tmp;
+            }
+        }
+    }
+}
+
+// 정렬을 이용해 최솟값, 최댓값 구하기 (원본 보존을 위해 복사본 사용)
+void getMinMax(const double* arr, int n, double* pMin, double* pMax)
+{
+    double dTemp[5];
+    for (int i = 0; i < n; i++)
+        dTemp[i] = arr[i];
+
+    sortAscending(dTemp, n);
+    *pMin = dTemp[0];
+    *pMax = dTemp[n - 1];
+}
+
+int main()
+{
+    double dArrEngATemp[5] = { 612.5, 618.0, 615.3, 620.1, 616.4 };
+    double dArrEngBTemp[5] = { 605.2, 640.8, 598.7, 652.3, 610.0 };
+    double dArrEngCTemp[5] = { 630.0, 628.4, 633.9, 631.2, 629.5 };
+
+    // 1차원 배열 3개를 포인터 배열로 묶어 dEgt[i][j]로 사용
+    double* dEgt[3] = { dArrEngATemp, dArrEngBTemp, dArrEngCTemp };
+    const char* strEngName[3] = { "ENG-A", "ENG-B", "ENG-C" };
+
+    double dMin[3], dMax[3], dRange[3];
+    int nLargest = 0;
+
+    for (int i = 0; i < 3; i++)
+    {
+        getMinMax(dEgt[i], 5, &dMin[i], &dMax[i]);
+        dRange[i] = dMax[i] - dMin[i];          // 변동폭 = 최댓값 - 최솟값
+
+        if (dRange[i] > dRange[nLargest])
+            nLargest = i;
+    }
+
+    // 출력
+    printf("%-8s %6s %6s %6s %6s %6s | %6s %6s %6s\n",
+        "Engine", "#1", "#2", "#3", "#4", "#5", "Min", "Max", "Range");
+
+    for (int i = 0; i < 3; i++)
+    {
+        printf("%-8s", strEngName[i]);
+        for (int j = 0; j < 5; j++)
+            printf(" %6.1f", dEgt[i][j]);
+        printf(" | %6.1f %6.1f %6.1f\n", dMin[i], dMax[i], dRange[i]);
+    }
+
+    printf("Largest variation : %s (%.1f deg C)\n",
+        strEngName[nLargest], dRange[nLargest]);
+
+    return 0;
+}
