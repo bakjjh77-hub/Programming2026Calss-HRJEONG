@@ -1,0 +1,55 @@
+#include <stdio.h>
+#include <random>   // 난수 생성 (C++ 전용)
+
+#define SIZE 10          // 배열 크기
+#define MIN_VAL -100.0   // 최솟값
+#define MAX_VAL 100.0    // 최댓값
+
+// 오름차순(1) / 내림차순(2) 정렬 (버블 정렬)
+void CalcSortArray(double *arr, int n, int order)
+{
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            // 오름차순이면 앞이 클 때, 내림차순이면 앞이 작을 때 교환
+            if ((order == 1 && arr[j] > arr[j + 1]) || (order == 2 && arr[j] < arr[j + 1]))
+            {
+                double t = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = t;
+            }
+}
+
+// 배열 출력 (제목만 바꿔서 두 번 사용)
+void PrintArray(double *arr, int n, const char *title)
+{
+    printf("%s\n", title);
+    for (int i = 0; i < n; i++)
+        printf("%8.1f", *(arr + i));   // 포인터 표기법
+    printf("\n");
+}
+
+int main()
+{
+    double arr[SIZE];
+    int type, order;
+
+    std::random_device rd;    // 실행할 때마다 달라지는 씨앗
+    std::mt19937 gen(rd());   // 난수 엔진
+    std::uniform_int_distribution<int> intDist((int)MIN_VAL, (int)MAX_VAL);  // 범위 내 정수
+    std::uniform_real_distribution<double> realDist(MIN_VAL, MAX_VAL);       // 범위 내 실수
+
+    printf("Select type (1: integer, 2: real): ");
+    scanf_s("%d", &type);
+    printf("Select order (1: ascending, 2: descending): ");
+    scanf_s("%d", &order);
+
+    // 랜덤 값 생성
+    for (int i = 0; i < SIZE; i++)
+        arr[i] = (type == 1) ? intDist(gen) : realDist(gen);
+
+    PrintArray(arr, SIZE, "[Random generated state]");
+    CalcSortArray(arr, SIZE, order);
+    PrintArray(arr, SIZE, "[Sorted state]");
+
+    return 0;
+}
